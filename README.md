@@ -4,6 +4,8 @@ Plays your own music files around the house. It runs on a Windows PC that can
 reach your music, and you use it from a web browser on any computer, phone or
 tablet at home.
 
+![The start page: albums to listen to next, artists played lately and how much you listened](pictures/home.png)
+
 - Plays FLAC, MP3, AAC, ALAC (`.m4a`), WAV and DSD (`.dsf`), also hi-res.
 - Plays to the browser, to UPnP/DLNA players and to Squeezebox players,
   without gaps where the player can.
@@ -12,6 +14,11 @@ tablet at home.
 - Classical music by composer, work and recording.
 - Equalizer, crossfeed and other processing, for an album or a player.
 - Several versions of an album are shown as one.
+- Your own notes and texts about albums and artists.
+- If you like, a chat with an AI model that plays music, makes playlists and
+  tidies the library.
+
+[More pictures](#pictures)
 
 ## Download
 
@@ -33,6 +40,33 @@ Close its window to stop it. Your music files are only read, never changed.
 
 This is an early version. Anyone on your network can open the app until you
 [set a password](#a-password).
+
+## Pictures
+
+The library in them is made up, and so are its covers; the chat's answers were
+written for the picture.
+
+**An album**, with a text about it, and the queue beside it:
+
+![An album's page with its cover, a text and its tracks, and the queue at the right](pictures/album.png)
+
+**Classical music** by composer and work, with what is in your library:
+
+![Works by Beethoven: one in the library, then the best known](pictures/classical.png)
+
+**The chat** plays something, makes a playlist and corrects a year:
+
+![The chat beside the albums, with buttons to open the playlist and to undo the change](pictures/chat.png)
+
+**Changing the sound,** here for headphones:
+
+![A sound preset with an equalizer and its curve](pictures/sound.png)
+
+**On a phone:**
+
+| | | |
+|---|---|---|
+| ![The start page on a phone](pictures/phone-home.png) | ![An album on a phone](pictures/phone-album.png) | ![What is playing, on a phone](pictures/phone-now.png) |
 
 ## Starting by itself
 
@@ -192,6 +226,19 @@ pass on `/jsonrpc.js` and `/squeeze/`, which are for players at home.
   itself once you have heard about three quarters of it, and can be put back.
 - "Add to playlist…" is in the menu of every track and album.
 
+## Removing an album
+
+**Remove from library…** is in an album's "…" menu. Your own files are never
+touched, and scanning doesn't bring the album back. Playlists and history keep
+its tracks. To have it back, open its page or **Removed albums** in Settings.
+
+## Two artists with one name
+
+If an album is by a different artist who happens to have the same name, choose
+**By another artist of this name…** in its "…" menu and type a few words that
+tell the two apart, such as "rapper". That artist gets a page of their own. To
+undo it, choose the same item again and pick the first artist.
+
 ## Changing the sound
 
 Under **Settings → Sound presets** you make lists of steps the sound goes
@@ -230,6 +277,93 @@ and files, and covers found on the web. You can also drop, paste or choose a
 picture of your own. The new cover is kept in the app; the music files stay as
 they are. Opening it sends the artist's and album's name to MusicBrainz, and
 your browser gets the pictures from the Cover Art Archive.
+
+With a token from your own free account, Discogs is searched too: make one on
+[discogs.com](https://www.discogs.com/settings/developers) and paste it in
+Settings, under **Covers from Discogs**. Its covers are at most about 600 pixels
+wide, so they are best for records the others don't have. The names then go to
+Discogs as well, and your browser gets those pictures straight from it. The token is kept in
+the server's database: whoever has a copy of `library.db` has it.
+
+An album without a cover shows the one of another version of it, if you have
+one, until it gets its own.
+
+## Texts about albums and artists
+
+"Add a text…" in an album's "…" menu, or "Add a text" on an artist's page, puts
+a text there to read while the music plays: your own, or one the chat's AI model
+writes (see [A chat about your music](#a-chat-about-your-music)). A model is told what the library says
+of the album or artist and what you ask for, and only writes when you press
+**Write it with AI**, which costs about as much as a short question in the chat.
+It can get names and dates wrong, so read it before you save it; the page says
+who wrote it. You can also ask the chat for texts, for several albums at once
+if you like, and undo them like its other changes. Texts are kept in the app;
+the music files stay as they are.
+
+## A chat about your music
+
+Settings, under **Chat**, connects the app to an AI model. A chat button then
+appears beside the queue's (without a model there is none). You can ask it to
+play something, to make a playlist, or to put something in the library right:
+"play something like this, but calmer", "Eve has the wrong year, can you fix
+it?"
+
+- **Claude:** paste an API key from the
+  [Claude Console](https://platform.claude.com) and choose a model. The key is
+  billed by use, apart from a Claude subscription. Claude Opus 5.6 needs an
+  account that lets Anthropic keep requests for 30 days, as accounts do unless
+  zero data retention was agreed; if yours is one of those, choose another model.
+- **Another service:** any that works like OpenAI's, by its address: OpenAI
+  itself, OpenRouter, or a model on your own computer with
+  [Ollama](https://ollama.com) (`http://localhost:11434/v1`) or LM Studio
+  (`http://localhost:1234/v1`). `localhost` is the computer the music server
+  runs on. The model has to be able to call tools. Small ones often do that
+  badly, and Ollama's usual context length is too short for the chat: set
+  `OLLAMA_CONTEXT_LENGTH` to 32768 or more.
+
+It plays on the player selected in your browser. What it changes in the library
+is shown in the chat with an **Undo** button, and listed in Settings. It can't
+delete files, remove albums or playlists, set the volume or change settings.
+
+Chats are kept on the server, so one begun on a computer can go on on a phone.
+They go on when the page is closed; **Stop** ends an answer. After 40 steps in a
+row it asks before it goes on.
+
+- Without a [password](#a-password), anyone on your network can use the chat, at
+  your cost.
+- The key is kept in the server's database and never shown again. Whoever has a
+  copy of `library.db` has the key.
+- What you write, and what the model looks at to answer (names, titles, folders,
+  covers, your texts, playlists and favorites, the page you have open, and what
+  you play and have played), goes to the service you chose. With a model on your
+  own computer it stays there, except that when it looks for a cover, MusicBrainz and the Cover
+  Art Archive are asked by artist and title.
+
+## An assistant that tidies the library
+
+An assistant such as Claude can look through your library and fix covers,
+artists, titles, years, versions and classical works. Switch on **Let an
+assistant tidy the library** in Settings, and run the command shown there where
+you have [Claude Code](https://claude.com/claude-code). With the server on a
+computer called `nas` it is:
+
+```powershell
+claude mcp add --scope user --transport http music http://nas:3040/mcp
+```
+
+Then ask it, for example: "Find covers for the albums that have none." Other
+assistants that connect to MCP servers over HTTP can use the same address.
+
+- It can't delete files, remove albums, play music or change settings, and your
+  music files stay as they are.
+- What it changes counts at once. Settings lists each change with its reason
+  and an **Undo** button, and can undo everything from today.
+- If the app has a password, the command has a key in it. Changing the password
+  or switching the assistant off ends that key.
+- What the assistant reads of your library (names, titles, folders, covers,
+  your texts) goes to the company that runs it. Looking for covers sends the
+  artist's and album's name to MusicBrainz, and gets the pictures from the Cover
+  Art Archive.
 
 ## Settings from environment variables
 
